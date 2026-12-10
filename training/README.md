@@ -2,9 +2,47 @@
 
 The [training package](../nautilus_training/) is the source snapshot used for the four final fits (original archive SHA256 `1451497a735158ab25812e0a74476b07da306a030f0f06609162562ac5e5a61e`). File hashes are in [source.sha256](source.sha256). Deployment credentials and cluster-specific storage paths are omitted. The project does not require a separate copy of a Ray tools repository.
 
-Use Python 3.12 on Linux. Install the GPU build of PyTorch 2.10.0 appropriate for the machine, then run `python -m pip install -r training/requirements.txt`. The original Mamba runs used the selective scan extension from mamba-ssm 2.3.2.post1 built for PyTorch 2.10 and CUDA 12. Install a compatible build and check `python -c 'import selective_scan_cuda'` before running the two Mamba training configurations. The CNN-Transformer training run uses BF16. Local inference defaults to the portable PyTorch scan.
+Use Python 3.12 on Linux. Install the GPU build of PyTorch 2.10.0 appropriate for the machine, then run `python -m pip install -r training/requirements.txt`. The original Mamba runs used the selective scan extension from mamba-ssm 2.3.2.post1 built for PyTorch 2.10 and CUDA 12. Install a compatible build and check `python -c 'import torch, selective_scan_cuda'` before running the two Mamba training configurations. The CNN-Transformer training run uses BF16. Local inference defaults to the portable PyTorch scan.
 
-## Final fits
+## Check the pipeline without ACT data
+
+Run from the repository root. The CPU image includes PyTorch and the [locked Linux dependencies](runtime.lock). The Docker build context excludes recordings, weights and run outputs.
+
+```bash
+docker build --target cpu -t act-posture:cpu .
+docker run --rm --shm-size=1g act-posture:cpu
+docker run --rm act-posture:cpu python -m training.reproduce --dry-run
+```
+
+The first run generates daily HDF5 files for ten fictitious people, makes the participant split, extracts seven-minute sequences, trains TCN for one epoch with local Ray, reloads the checkpoint and scores two held-out people. Expect `PASS` and 168 windows. All files are temporary. This checks the pipeline only. The dry run validates and lists the twelve final configurations without reading any ACT data or starting Ray.
+
+With training dependencies already installed, run `python -m training.smoke` and `python -m training.reproduce --dry-run` directly.
+
+## Refit and score all twelve runs
+
+Use a Linux x86-64 host with Docker, NVIDIA Container Toolkit, a CUDA 12.8-compatible driver and a GPU with native BF16 support. The [GPU image](../Dockerfile) uses the PyTorch 2.10.0 runtime and extracts the selective scan operator from a checksum-verified Mamba wheel. It does not download ACT data or trained weights. Allow four CPU cores, memory for Ray plus a 12 GiB worker, and persistent storage for checkpoints.
+
+Prepare the [authorized data](../preprocessing/README.md) first. The mounted directory must contain `split-support-v2.json`, `chap2_7min_support_v2/` and `heldout-v2/`. Use an empty, private output directory for the first run.
+
+```bash
+docker build --platform linux/amd64 --target gpu -t act-posture:gpu .
+export ACT_ROOT=/absolute/path/to/prepared-act
+export OUT=/absolute/path/to/private-results
+mkdir -p "$OUT"
+docker run --rm --gpus '"device=0"' --shm-size=4g \
+  -v "$ACT_ROOT:/data:ro" -v "$OUT:/output" act-posture:gpu \
+  python -m training.reproduce --data-root /data --output /output
+```
+
+The equivalent command outside Docker is `python -m training.reproduce --data-root "$ACT_ROOT" --output "$OUT"`. It runs one fit at a time, in table order, with seeds 42, 43 and 44. Each fit starts from scratch on train plus validation and evaluates the frozen final epoch on all 213 test participants. This reproduces the final protocol only. The historical parameter searches, CHAP benchmark and timing runs are separate.
+
+If interrupted, repeat the same command with unchanged paths, data, environment and configurations. The runner stops on errors, asks Ray to resume incomplete training from available checkpoints, and reuses matching completed evaluations. Keep only one runner per output directory. Append `--summarize-only` to rebuild the reports from all twelve existing runs without invoking training or inference. The same data mount is required for this check.
+
+- `test12-summary.json` contains per-seed participant averages, pooled window scores, confusion matrices, checkpoint hashes and model summaries.
+- `test12-summary.csv` contains four rows with the mean and sample SD across seeds for BA, macro-F1, accuracy, sitting sensitivity, specificity and precision. Each participant receives equal weight within a seed.
+- `runs/` contains detailed participant metrics and private training records. Keep it private. The two derived summary files are regenerated on each successful invocation.
+
+## Run a single fit
 
 Follow the [preprocessing guide](../preprocessing/README.md) or use the corresponding prepared release. Run from the repository root. Place the output on a shared, writable filesystem for distributed jobs. The local Ray example requires a CUDA GPU and enough CPU and RAM for the configured worker.
 

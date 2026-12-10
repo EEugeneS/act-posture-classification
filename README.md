@@ -44,6 +44,19 @@ Use `python -m checkpoints.download` to fetch and verify all four weights. Model
 
 **How to interpret the released weights.** Each file is an example selected after evaluation by highest test participant BA within its model family. This favors the selected file. Use the three-seed estimates above for comparisons. The four files cannot reproduce the twelve-run average by themselves. The [weight manifest](checkpoints/manifest.json) identifies the exact seeds and hashes.
 
+## Check the full workflow
+
+Run a CPU-only training and evaluation check with synthetic recordings. No ACT access or pretrained weights are needed.
+
+```bash
+docker build --target cpu -t act-posture:cpu .
+docker run --rm --shm-size=1g act-posture:cpu
+```
+
+A successful run prints `PASS` after scoring 168 windows from two simulated participants. To preview the twelve final fits, run `docker run --rm act-posture:cpu python -m training.reproduce --dry-run`.
+
+With authorized ACT data and a compatible NVIDIA GPU, follow the [GPU instructions](training/README.md#refit-and-score-all-twelve-runs) to train, test and summarize all four models across three seeds. The runner can resume interrupted runs and writes JSON and CSV reports.
+
 ## Reproduce the analysis
 
 - [Training](training/README.md) covers the frozen source, four search templates, twelve final YAML files and held-out evaluation. The [model registry](models/__init__.py) maps short names to the original implementations.

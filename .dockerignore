@@ -1,0 +1,15 @@
+**
+!requirements.txt
+!training/*.py
+!training/runtime.lock
+!training/source.sha256
+!training/requirements.txt
+!configs/final/*.yaml
+!configs/search/*.yaml
+!nautilus_training/*.py
+!models/*.py
+!evaluation/*.py
+!checkpoints/*.py
+!checkpoints/manifest.json
+!tests/*.py
+!results/test/test12-summary.json
