@@ -1,0 +1,4 @@
+-r ../requirements.txt
+ray[default,train,tune]==2.60.0
+tensorboard==2.20.0
+nvidia-ml-py==13.580.82; sys_platform == "linux"

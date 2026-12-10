@@ -1,0 +1,214 @@
+--- a/nautilus_training/act_final.py
++++ b/nautilus_training/act_final.py
+@@ -35,7 +35,7 @@
+     config["data"] = {k: data[k] for k in ("root", "version") if k in data}
+     config["data"].update(factory="nautilus_training.act_data:full_dev", split=str(split))
+     training = config["training"]
+-    for key in ("full_validation_at_end", "full_validation_of_best", "full_validation_top_k"):
++    for key in ("full_validation_at_end", "full_validation_of_best", "full_validation_top_k", "act_subject_validation"):
+         training.pop(key, None)
+     # Preserve the discovery run's learning-rate curve when stopping at its selected epoch.
+     training.setdefault("cosine_t_max", max(epochs, training["epochs"]))
+--- a/nautilus_training/act_temporal.py
++++ b/nautilus_training/act_temporal.py
+@@ -143,8 +143,11 @@
+ 
+ 
+ class BidirectionalBlock(nn.Module):
+-    def __init__(self, width, state_size, kernel, expand, scan_backend="torch"):
++    def __init__(self, width, state_size, kernel, expand, scan_backend="torch", dropout=0.0):
+         super().__init__()
++        if type(dropout) not in (int, float) or not 0 <= dropout < 1:
++            raise ValueError("Mamba dropout must be in [0, 1).")
++        self.dropout = nn.Dropout(dropout)
+         self.norm = nn.LayerNorm(width)
+         self.forward_mixer = MambaMixer(width, state_size, kernel, expand, scan_backend)
+         self.reverse_mixer = MambaMixer(width, state_size, kernel, expand, scan_backend)
+@@ -154,7 +157,7 @@
+         x = self.norm(tokens)
+         forward = self.forward_mixer(x)
+         reverse = self.reverse_mixer(x.flip((1,))).flip((1,))
+-        return tokens + self.merge(torch.cat((forward, reverse), dim=-1))
++        return tokens + self.dropout(self.merge(torch.cat((forward, reverse), dim=-1)))
+ 
+ 
+ class ACTBidirectionalMamba(nn.Module):
+@@ -164,7 +167,8 @@
+         width = self.patches.width
+         self.blocks = nn.Sequential(*(BidirectionalBlock(
+             width, positive(config, "state_size", 16), positive(config, "conv_kernel", 4),
+-            positive(config, "expand", 2), config.get("scan_backend", "torch"))
++            positive(config, "expand", 2), config.get("scan_backend", "torch"),
++            config.get("dropout", 0.0))
+             for _ in range(positive(config, "depth", 4))))
+         self.norm = nn.LayerNorm(width)
+         self.head = nn.Linear(width, num_classes)
+--- a/nautilus_training/config.py
++++ b/nautilus_training/config.py
+@@ -64,6 +64,13 @@
+ 
+ def validate_config(config, sweep):
+     training = config["training"]
++    if "act_augmentation" in training:
++        from .act_regularization import PRESETS
++        if training["act_augmentation"] not in PRESETS:
++            raise ValueError("Unknown training.act_augmentation preset.")
++    if training.get("act_subject_validation") and (config["resources"]["workers"] != 1
++            or config["data"]["factory"] != "nautilus_training.act_data:act_seven_minute_sequences"):
++        raise ValueError("ACT subject validation requires one worker and the ACT sequence dataset.")
+     if is_full_dev(config):
+         data = config["data"]
+         if (not data.get("root") or not data.get("split")
+--- a/nautilus_training/supervised.py
++++ b/nautilus_training/supervised.py
+@@ -84,7 +84,7 @@
+ 
+ 
+ def train_epoch(model, loader, optimizer, scaler, device, precision, *, num_classes,
+-                log_every_steps=0, epoch=None, timing=None):
++                log_every_steps=0, epoch=None, timing=None, act_augmentation="none"):
+     model.train()
+     loss_sum = torch.zeros((), device=device)
+     confusion = torch.zeros((num_classes, num_classes), dtype=torch.int64, device=device)
+@@ -94,6 +94,9 @@
+         data_wait += perf_counter() - ready
+         if timing is None:
+             x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
++        if act_augmentation != "none":
++            from .act_regularization import augment
++            x = augment(x, act_augmentation)
+         optimizer.zero_grad(set_to_none=True)
+         with torch.autocast(device.type, enabled=precision != "fp32",
+                             dtype=torch.bfloat16 if precision == "bf16" else torch.float16):
+@@ -129,7 +132,7 @@
+ 
+ 
+ @torch.no_grad()
+-def validate(model, loader, device, num_classes, timing=None):
++def validate(model, loader, device, num_classes, timing=None, subject_index=None):
+     # The validation shard lengths may differ, so avoid DDP forward collectives.
+     if dist.is_initialized():
+         for buffer in model.buffers():
+@@ -137,17 +140,38 @@
+     model.eval()
+     confusion = torch.zeros((num_classes, num_classes), dtype=torch.int64, device=device)
+     loss = torch.zeros((), device=device, dtype=torch.float64)
++    if subject_index is not None:
++        if num_classes != 2 or (dist.is_initialized() and dist.get_world_size() != 1):
++            raise ValueError("ACT subject validation requires one worker and two classes.")
++        subject = torch.as_tensor(subject_index, dtype=torch.long, device=device)
++        counts = torch.zeros((int(max(subject_index)) + 1, 2, 2), dtype=torch.long, device=device)
++        offset = 0
+     for x, y in timing.batches(loader) if timing else loader:
+         if timing is None:
+             x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
+         logits, y = classification_targets(model(x), y)
+         loss += nn.functional.cross_entropy(logits, y, reduction="sum")
+         update_confusion(confusion, logits, y)
++        if subject_index is not None:
++            ids = subject[offset:offset + len(x)].repeat_interleave(42)
++            bins = 4 * ids + 2 * y + logits.argmax(dim=1)
++            counts.view(-1).scatter_add_(0, bins, torch.ones_like(bins))
++            offset += len(x)
+     if dist.is_initialized():
+         dist.all_reduce(confusion)
+         dist.all_reduce(loss)
+     metrics = classification_metrics(confusion, "val")
+     metrics["val_loss"] = loss.item() / metrics["val_samples"]
++    if subject_index is not None:
++        from .act_final import aggregate
++        if (offset != len(subject_index) or not torch.equal(counts.sum(0), confusion)
++                or not torch.equal(counts.sum((1, 2)), 42 * torch.bincount(subject))):
++            raise ValueError("ACT participant coverage mismatch")
++        stats = aggregate(counts.cpu().numpy())["subject_metrics"]
++        metrics["val_participants"] = len(counts)
++        for name, stat in stats.items():
++            metrics[f"val_subject_{name}"] = stat["mean"]
++            metrics[f"val_subject_{name}_n"] = stat["n"]
+     return metrics
+ 
+ 
+@@ -177,7 +201,16 @@
+         "pin_memory": run.device.type == "cuda",
+     })
+     run.telemetry.phase = "full_validation"
+-    return validate(model.to(run.device), loader, run.device, num_classes)
++    index = None
++    if settings.get("act_subject_validation", False):
++        import h5py
++        from .act_data import ACTSequences
++        if not isinstance(validation, ACTSequences) or validation.subset_rows is not None or run.world_size != 1:
++            raise ValueError("Expected a full ordered ACT validation dataset on one worker.")
++        with h5py.File(validation.path, "r") as f:
++            _, index = np.unique(f["subject_id"].asstr()[:], return_inverse=True)
++        index = index.reshape(-1)
++    return validate(model.to(run.device), loader, run.device, num_classes, subject_index=index)
+ 
+ 
+ def training_model(model, settings):
+@@ -261,7 +294,8 @@
+         run.telemetry.phase = "warmup"
+         train_timing = PhaseTiming(run.device, steps, warmup, start_measured_train)
+         training_metrics = train_epoch(wrapped, train_loader, optimizer, scaler, run.device,
+-                                       precision, num_classes=num_classes, timing=train_timing)
++                                       precision, num_classes=num_classes, timing=train_timing,
++                                       act_augmentation=settings.get("act_augmentation", "none"))
+         run.telemetry.phase = "validation"
+         val_timing = PhaseTiming(run.device, profile["validation_steps"])
+         validation_metrics = validate(model, val_loader, run.device, num_classes, val_timing)
+@@ -294,7 +328,8 @@
+         if run.device.type == "cuda":
+             torch.cuda.reset_peak_memory_stats(run.device)
+         metrics = train_epoch(wrapped, train_loader, optimizer, scaler, run.device, precision,
+-                              num_classes=num_classes, log_every_steps=log_every, epoch=epoch)
++                              num_classes=num_classes, log_every_steps=log_every, epoch=epoch,
++                              act_augmentation=settings.get("act_augmentation", "none"))
+         if run.device.type == "cuda":
+             peak = torch.tensor(torch.cuda.max_memory_allocated(run.device), device=run.device)
+             if dist.is_initialized():
+--- /dev/null
++++ b/nautilus_training/act_regularization.py
+@@ -0,0 +1,43 @@
++"""Online ACT transforms in the units of the input acceleration, one draw per sequence."""
++import math
++
++import torch
++import torch.nn.functional as F
++
++
++# Maximum absolute angle (degrees), noise SD, gain SD, permute axes.
++# CHAP2/util/datasets.py applies rotation, permutation, jitter and gain in this order.
++PRESETS = {
++    "none": (0, 0, 0, False),
++    "rotate5": (5, 0, 0, False),
++    "rotate10": (10, 0, 0, False),
++    "jitter_scale": (0, .01, .02, False),
++    "weak": (10, .01, .02, False),
++    "chap2": (180, .05, .10, True),
++}
++
++
++def augment(x, preset):
++    if preset == "none":
++        return x
++    if preset not in PRESETS or x.ndim != 4 or x.shape[2] != 3:
++        raise ValueError("Expected a known ACT preset and [batch, windows, 3, samples].")
++    degrees, noise, gain, permute = PRESETS[preset]
++    b = x.shape[0]
++    v = x.transpose(2, 3).reshape(b, -1, 3)
++    if degrees:
++        axis = F.normalize(x.new_empty(b, 1, 3).uniform_(-1, 1), dim=-1)
++        limit = math.radians(degrees)
++        angle = x.new_empty(b, 1, 1).uniform_(-limit, limit)
++        # Rodrigues rotation for row vectors. Never redraw within the 42 windows.
++        cos = angle.cos()
++        v = (v * cos + torch.linalg.cross(v, axis) * angle.sin()
++             + axis * (v * axis).sum(-1, keepdim=True) * (1 - cos))
++    if permute:
++        order = torch.rand(b, 1, 3, device=x.device).argsort(dim=-1)
++        v = v.gather(-1, order.expand_as(v))
++    if noise:
++        v = v + torch.randn_like(v) * noise
++    if gain:
++        v = v * x.new_empty(b, 1, 1).normal_(1, gain)
++    return v.reshape(b, x.shape[1], x.shape[3], 3).transpose(2, 3).contiguous()

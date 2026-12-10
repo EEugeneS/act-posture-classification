@@ -1,0 +1,41 @@
+{
+  "selection": "One example per architecture, chosen after evaluation by highest test participant BA. Do not use these examples to estimate generalization.",
+  "models": {
+    "tcn": {
+      "file": "tcn-seed43.pt",
+      "seed": 43,
+      "epoch": 41,
+      "config": "configs/final/tcn-43.yaml",
+      "sha256": "f59c659965a8f1085b9a9f5097f20108a471fdadc141b6f46c068ffc983be1dc",
+      "training_checkpoint_sha256": "b63ebb6a16478e43f270dbc01f2e722df66f203d7fea843adb8d3d9c8611eaa6",
+      "parameters": 731522
+    },
+    "ct": {
+      "file": "ct-seed42.pt",
+      "seed": 42,
+      "epoch": 24,
+      "config": "configs/final/ct-42.yaml",
+      "sha256": "e89671214aba044fff482412cfd6dfe8edd7b7f0d41f844bdde0ffd9dfac1833",
+      "training_checkpoint_sha256": "f52ed545d337c5ba4231b90171e680f78811842f444f896ddb81385a778e1da1",
+      "parameters": 753378
+    },
+    "bm": {
+      "file": "bm-seed44.pt",
+      "seed": 44,
+      "epoch": 15,
+      "config": "configs/final/bm-44.yaml",
+      "sha256": "0b870509583cf8430cd793057ac910e1046d7bf9946b6f5ce8faceb81f44964b",
+      "training_checkpoint_sha256": "15dba24ef29a92cdd566692511557039fc1f57d6878d17011743e874d0ef021d",
+      "parameters": 1745922
+    },
+    "cbm": {
+      "file": "cbm-seed42.pt",
+      "seed": 42,
+      "epoch": 24,
+      "config": "configs/final/cbm-42.yaml",
+      "sha256": "3f6420558f2d97cae999a9c98a13225eead55aa084f5cf7894a0470145e95e1c",
+      "training_checkpoint_sha256": "4d1b4e90eb638e88305354308e57dc9c90391328b8dd31dee0c4128a4a76e9f2",
+      "parameters": 1767685
+    }
+  }
+}

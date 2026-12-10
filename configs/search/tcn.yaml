@@ -1,0 +1,76 @@
+checkpoint:
+  best_metric: val_macro_f1
+  max_controller_retries: 3
+  max_worker_retries: 2
+data:
+  factory: nautilus_training.act_data:act_seven_minute_sequences
+  root: data/chap2_7min_support_v2
+  validation_fraction_per_participant: 0.1
+  validation_seed: 42
+  version: chap2_7min_support_v2
+model:
+  dilations:
+  - 1
+  - 2
+  - 4
+  - 8
+  - 16
+  - 32
+  - 64
+  factory: nautilus_training.act_tcn:ACTTemporalTCN
+  patch_samples: 25
+  samples: 100
+  sequence_windows: 42
+  width: 160
+monitor:
+  sample_seconds: 5
+  warmup_epochs: 0
+  warning_threshold_pct: 40
+  warning_window_seconds: 900
+resources:
+  cpus_per_worker: 1
+  placement: STRICT_PACK
+  trials_per_gpu: 4
+  use_gpu: true
+  worker_memory_gib: 8
+  workers: 1
+search:
+  algorithm: grid
+  configurations:
+  - model.width: 160
+    training.seed: 42
+    training.weight_decay: 0.02
+  - model.width: 192
+    training.seed: 42
+    training.weight_decay: 0.02
+  - model.width: 160
+    training.seed: 43
+    training.weight_decay: 0.02
+  - model.width: 192
+    training.seed: 43
+    training.weight_decay: 0.02
+  driver_resource: act_tune_driver
+  initial_worker_groups: 1
+  max_concurrent_trials: 4
+  max_trial_retries: 1
+  metric: best_val_macro_f1
+  mode: max
+  seed: 42
+  trials: 1
+tensorboard:
+  enabled: true
+training:
+  check_model: true
+  dataloader_workers: 1
+  epochs: 45
+  full_validation_at_end: false
+  full_validation_of_best: true
+  full_validation_top_k: 4
+  fused_adamw: true
+  log_every_steps: 200
+  lr: 0.0002
+  per_worker_batch_size: 8
+  precision: fp32
+  sampler_factory: nautilus_training.act_data:ACTBlockSampler
+  seed: 42
+  weight_decay: 0.02

@@ -1,0 +1,50 @@
+checkpoint:
+  max_controller_retries: 3
+  max_worker_retries: 2
+  keep_recent: 1
+data:
+  root: data/chap2_7min_support_v2
+  version: chap2_7min_support_v2
+  factory: nautilus_training.act_data:full_dev
+  split: data/split-support-v2.json
+model:
+  dilations:
+  - 1
+  - 2
+  - 4
+  - 8
+  - 16
+  - 32
+  - 64
+  factory: nautilus_training.act_tcn:ACTTemporalTCN
+  patch_samples: 25
+  samples: 100
+  sequence_windows: 42
+  width: 160
+monitor:
+  sample_seconds: 5
+  warmup_epochs: 0
+  warning_threshold_pct: 40
+  warning_window_seconds: 900
+resources:
+  cpus_per_worker: 1
+  placement: STRICT_PACK
+  use_gpu: true
+  worker_memory_gib: 10
+  workers: 1
+  trials_per_gpu: 3
+tensorboard:
+  enabled: true
+training:
+  check_model: true
+  dataloader_workers: 1
+  epochs: 41
+  fused_adamw: true
+  log_every_steps: 200
+  lr: 0.0002
+  per_worker_batch_size: 8
+  precision: fp32
+  sampler_factory: nautilus_training.act_data:ACTBlockSampler
+  seed: 43
+  weight_decay: 0.02
+  cosine_t_max: 45

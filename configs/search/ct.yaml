@@ -1,0 +1,101 @@
+checkpoint:
+  best_metric: val_macro_f1
+  max_controller_retries: 3
+  max_worker_retries: 2
+data:
+  factory: nautilus_training.act_data:act_seven_minute_sequences
+  root: data/chap2_7min_support_v2
+  validation_fraction_per_participant: 0.1
+  validation_seed: 42
+  version: chap2_7min_support_v2
+model:
+  cnn_kernel: 5
+  cnn_layers: 3
+  cnn_width: 32
+  depth: 4
+  dropout: 0.0
+  factory: nautilus_training.act_attention:CNNTransformer
+  heads: 4
+  patch_samples: 10
+  samples: 100
+  sequence_windows: 42
+  width: 96
+monitor:
+  sample_seconds: 10
+  warmup_epochs: 0
+  warning_threshold_pct: 40
+  warning_window_seconds: 900
+resources:
+  cpus_per_worker: 3
+  placement: STRICT_PACK
+  use_gpu: true
+  worker_memory_gib: 12
+  workers: 1
+search:
+  algorithm: grid
+  autoscaling:
+    idle_timeout_seconds: 120
+    warn_after_seconds: 600
+  configurations:
+  - model.width: 96
+    model.depth: 4
+    training.lr: 0.0012
+  - model.width: 96
+    model.depth: 4
+    training.lr: 0.0015
+  - model.width: 96
+    model.depth: 4
+    training.lr: 0.002
+  - model.width: 128
+    model.depth: 4
+    training.lr: 0.001
+  - model.width: 128
+    model.depth: 4
+    training.lr: 0.0012
+  - model.width: 128
+    model.depth: 4
+    training.lr: 0.0015
+  - model.width: 96
+    model.depth: 6
+    training.lr: 0.001
+  - model.width: 96
+    model.depth: 6
+    training.lr: 0.0012
+  - model.width: 96
+    model.depth: 6
+    training.lr: 0.0015
+  - model.width: 128
+    model.depth: 6
+    training.lr: 0.001
+  - model.width: 128
+    model.depth: 6
+    training.lr: 0.0012
+  - model.width: 128
+    model.depth: 6
+    training.lr: 0.0015
+  driver_resource: act_ready_trial
+  initial_worker_groups: 1
+  max_concurrent_trials: 2
+  max_trial_retries: 1
+  metric: best_val_macro_f1
+  mode: max
+  seed: 42
+  trials: 1
+tensorboard:
+  enabled: true
+training:
+  check_model: true
+  compile: false
+  dataloader_workers: 2
+  epochs: 30
+  full_validation_at_end: false
+  full_validation_of_best: true
+  full_validation_top_k: 12
+  fused_adamw: true
+  log_every_steps: 250
+  lr: 0.0002
+  per_worker_batch_size: 128
+  precision: bf16
+  sampler_factory: nautilus_training.act_data:ACTBlockSampler
+  seed: 42
+  weight_decay: 0.02

@@ -1,0 +1,304 @@
+{
+  "benchmark": {
+    "device": "NVIDIA GeForce RTX 2080 Ti",
+    "batch": 32,
+    "torch": "2.10.0+cu128",
+    "precision": "FP32, TF32 off",
+    "seed": 42,
+    "sha256": "3e02bfd2bb1d671bbe509daee6a370005cee37e5bc350fdd7b6a27c804a10caf",
+    "checksums": {
+      "tcn": "e5d6541e4f81288e802a77ae67511d7fe48f4bd8dd703da5d450f9bee93908d9",
+      "ct": "f52ed545d337c5ba4231b90171e680f78811842f444f896ddb81385a778e1da1",
+      "bm": "ab219fc899f3f1f4960b27ffe5a44cbc4c0ed5e52ee5daa8a669d708801f6407",
+      "cbm": "4d1b4e90eb638e88305354308e57dc9c90391328b8dd31dee0c4128a4a76e9f2"
+    },
+    "chap": {
+      "A": {
+        "parameters": 5977217,
+        "bytes": 23914315,
+        "sha256": "43ae4e3315398f7d59cd835af8f248a0392cc2e2a37590dff84e397f157c6bdc",
+        "context_windows": 54,
+        "amp_factor": 2
+      },
+      "B": {
+        "parameters": 22454273,
+        "bytes": 89822539,
+        "sha256": "b83383943c3c0dfd700b85389679f22c65a99ff55c7977c1d66fbd775c3116de",
+        "context_windows": 54,
+        "amp_factor": 4
+      },
+      "C": {
+        "parameters": 5977217,
+        "bytes": 23914315,
+        "sha256": "44a0c0abed8699368f8528a7b9ffd31a2b7002517abf0c651604f6aaae44db63",
+        "context_windows": 42,
+        "amp_factor": 2
+      }
+    },
+    "params": {
+      "chap": 34408707,
+      "tcn": 731522,
+      "ct": 753378,
+      "bm": 1745922,
+      "cbm": 1767685
+    },
+    "windows": 7758492,
+    "participants": 213,
+    "seconds": {
+      "tcn": 12.41334522151947,
+      "ct": 74.24662821960449,
+      "bm": 491.39293322753906,
+      "cbm": 504.7735467529297,
+      "chap": 680.92448046875
+    },
+    "method": "CUDA events, one full pass per model, rotating order within person, five warm-up batches, GPU-ready inputs to labels, including all CHAP votes. No host transfer or disk I/O."
+  },
+  "metrics": "Original test scores. Each participant receives equal weight. Mean and sample SD over seeds 42, 43, 44. CHAP uses one fixed majority vote, so its seed SD is null. Positive class is sitting. Rows are true and columns predicted, sitting first. Counts sum over three seeds except CHAP. Paired changes compare participant BA averaged over original seeds to the timed CHAP ensemble. Percentile intervals use 20,000 resamples of 213 participants. Timings use only seed 42 for each new model.",
+  "models": {
+    "CHAP": {
+      "parameters": 34408707,
+      "fp32_MiB": 131.2588005065918,
+      "pass_seconds": 680.92448046875,
+      "windows_per_second": 11394.056496043491,
+      "participant_pct_mean_and_seed_sd": {
+        "accuracy": [
+          94.14834066344139,
+          null
+        ],
+        "ba": [
+          92.64067188228515,
+          null
+        ],
+        "macro_f1": [
+          92.85165024189334,
+          null
+        ],
+        "sensitivity": [
+          97.03288315390914,
+          null
+        ],
+        "specificity": [
+          88.24846061066116,
+          null
+        ],
+        "precision": [
+          93.50661347762313,
+          null
+        ]
+      },
+      "pooled_confusion": [
+        [
+          4802050,
+          138310
+        ],
+        [
+          317028,
+          2501104
+        ]
+      ],
+      "paired_BA_change_pp": 0.0,
+      "paired_95pct_CI_pp": [
+        0.0,
+        0.0
+      ],
+      "higher_BA_count": 0,
+      "BA_below_90_count": 39
+    },
+    "TCN": {
+      "parameters": 731522,
+      "fp32_MiB": 2.7905349731445312,
+      "pass_seconds": 12.41334522151947,
+      "windows_per_second": 625012.1833839011,
+      "participant_pct_mean_and_seed_sd": {
+        "ba": [
+          92.86234476695874,
+          0.06071945228485278
+        ],
+        "macro_f1": [
+          92.88250560786402,
+          0.021104665195224154
+        ],
+        "accuracy": [
+          94.12519687052908,
+          0.018561692142065392
+        ],
+        "sensitivity": [
+          96.69581831863552,
+          0.16612879698861155
+        ],
+        "specificity": [
+          89.02887121528198,
+          0.2770366591689571
+        ],
+        "precision": [
+          93.74301497085698,
+          0.11343968690530654
+        ]
+      },
+      "pooled_confusion": [
+        [
+          14358767,
+          462313
+        ],
+        [
+          911442,
+          7542954
+        ]
+      ],
+      "paired_BA_change_pp": 0.22167288467360904,
+      "paired_95pct_CI_pp": [
+        0.026045667077525682,
+        0.47195632104528545
+      ],
+      "higher_BA_count": 114,
+      "BA_below_90_count": 40
+    },
+    "CNN-Transformer": {
+      "parameters": 753378,
+      "fp32_MiB": 2.8739089965820312,
+      "pass_seconds": 74.24662821960449,
+      "windows_per_second": 104496.22004452729,
+      "participant_pct_mean_and_seed_sd": {
+        "ba": [
+          92.43357100162382,
+          0.1773571936032011
+        ],
+        "macro_f1": [
+          92.43295191637988,
+          0.14144582170385836
+        ],
+        "accuracy": [
+          93.75121892599834,
+          0.10703748320449367
+        ],
+        "sensitivity": [
+          96.3861686080812,
+          0.06434643629480331
+        ],
+        "specificity": [
+          88.48097339516643,
+          0.41865553110968423
+        ],
+        "precision": [
+          93.4720404584155,
+          0.20372125291633952
+        ]
+      },
+      "pooled_confusion": [
+        [
+          14313000,
+          508080
+        ],
+        [
+          951204,
+          7503192
+        ]
+      ],
+      "paired_BA_change_pp": -0.2071008806613169,
+      "paired_95pct_CI_pp": [
+        -0.40842275454645216,
+        0.07868242941898167
+      ],
+      "higher_BA_count": 56,
+      "BA_below_90_count": 44
+    },
+    "BiMamba-1": {
+      "parameters": 1745922,
+      "fp32_MiB": 6.660163879394531,
+      "pass_seconds": 491.39293322753906,
+      "windows_per_second": 15788.77406527016,
+      "participant_pct_mean_and_seed_sd": {
+        "ba": [
+          93.71887579885134,
+          0.0337179484370556
+        ],
+        "macro_f1": [
+          93.74138316357306,
+          0.03847569664569724
+        ],
+        "accuracy": [
+          94.85815187085669,
+          0.03150585681183013
+        ],
+        "sensitivity": [
+          97.20727884531131,
+          0.13172998771749375
+        ],
+        "specificity": [
+          90.23047275239138,
+          0.17873510846923968
+        ],
+        "precision": [
+          94.42223305269547,
+          0.08182995767388357
+        ]
+      },
+      "pooled_confusion": [
+        [
+          14431965,
+          389115
+        ],
+        [
+          809489,
+          7644907
+        ]
+      ],
+      "paired_BA_change_pp": 1.0782039165662058,
+      "paired_95pct_CI_pp": [
+        0.8481814836420533,
+        1.367799514415806
+      ],
+      "higher_BA_count": 192,
+      "BA_below_90_count": 30
+    },
+    "CNN-BiMamba": {
+      "parameters": 1767685,
+      "fp32_MiB": 6.743183135986328,
+      "pass_seconds": 504.7735467529297,
+      "windows_per_second": 15370.242854262588,
+      "participant_pct_mean_and_seed_sd": {
+        "ba": [
+          93.75859677985778,
+          0.09107375119923312
+        ],
+        "macro_f1": [
+          93.72661591390843,
+          0.12865330001038724
+        ],
+        "accuracy": [
+          94.8423258947866,
+          0.1013353480690038
+        ],
+        "sensitivity": [
+          97.05623771840627,
+          0.1567023679338908
+        ],
+        "specificity": [
+          90.4609558413093,
+          0.11681518690849715
+        ],
+        "precision": [
+          94.52213570595978,
+          0.06987699731043168
+        ]
+      },
+      "pooled_confusion": [
+        [
+          14410605,
+          410475
+        ],
+        [
+          791978,
+          7662418
+        ]
+      ],
+      "paired_BA_change_pp": 1.117924897572641,
+      "paired_95pct_CI_pp": [
+        0.8805978187915806,
+        1.4188557037918585
+      ],
+      "higher_BA_count": 192,
+      "BA_below_90_count": 31
+    }
+  }
+}

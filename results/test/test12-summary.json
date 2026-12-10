@@ -1,0 +1,570 @@
+{
+  "dataset": "ACT heldout-v2",
+  "positive_class": "sitting",
+  "confusion_matrix": "rows actual, columns predicted, order sitting then not sitting",
+  "units": "subject_pct and mean_sd_pct in percent. pooled metrics are proportions. SD is sample SD across seeds 42, 43, 44.",
+  "models": [
+    {
+      "model": "tcn",
+      "mean_sd_pct": {
+        "ba": [
+          92.86234476695874,
+          0.06071945228485278
+        ],
+        "macro_f1": [
+          92.88250560786402,
+          0.021104665195224154
+        ],
+        "accuracy": [
+          94.12519687052908,
+          0.018561692142065392
+        ],
+        "sensitivity": [
+          96.69581831863552,
+          0.16612879698861155
+        ],
+        "specificity": [
+          89.02887121528198,
+          0.2770366591689571
+        ],
+        "precision": [
+          93.74301497085698,
+          0.11343968690530654
+        ]
+      },
+      "model_name": "TCN",
+      "seeds": [
+        42,
+        43,
+        44
+      ]
+    },
+    {
+      "model": "ct",
+      "mean_sd_pct": {
+        "ba": [
+          92.43357100162382,
+          0.1773571936032011
+        ],
+        "macro_f1": [
+          92.43295191637988,
+          0.14144582170385836
+        ],
+        "accuracy": [
+          93.75121892599834,
+          0.10703748320449367
+        ],
+        "sensitivity": [
+          96.3861686080812,
+          0.06434643629480331
+        ],
+        "specificity": [
+          88.48097339516643,
+          0.41865553110968423
+        ],
+        "precision": [
+          93.4720404584155,
+          0.20372125291633952
+        ]
+      },
+      "model_name": "CNN-Transformer",
+      "seeds": [
+        42,
+        43,
+        44
+      ]
+    },
+    {
+      "model": "bm",
+      "mean_sd_pct": {
+        "ba": [
+          93.71887579885134,
+          0.0337179484370556
+        ],
+        "macro_f1": [
+          93.74138316357306,
+          0.03847569664569724
+        ],
+        "accuracy": [
+          94.85815187085669,
+          0.03150585681183013
+        ],
+        "sensitivity": [
+          97.20727884531131,
+          0.13172998771749375
+        ],
+        "specificity": [
+          90.23047275239138,
+          0.17873510846923968
+        ],
+        "precision": [
+          94.42223305269547,
+          0.08182995767388357
+        ]
+      },
+      "model_name": "BiMamba-1",
+      "seeds": [
+        42,
+        43,
+        44
+      ]
+    },
+    {
+      "model": "cbm",
+      "mean_sd_pct": {
+        "ba": [
+          93.75859677985778,
+          0.09107375119923312
+        ],
+        "macro_f1": [
+          93.72661591390843,
+          0.12865330001038724
+        ],
+        "accuracy": [
+          94.8423258947866,
+          0.1013353480690038
+        ],
+        "sensitivity": [
+          97.05623771840627,
+          0.1567023679338908
+        ],
+        "specificity": [
+          90.4609558413093,
+          0.11681518690849715
+        ],
+        "precision": [
+          94.52213570595978,
+          0.06987699731043168
+        ]
+      },
+      "model_name": "CNN-BiMamba",
+      "seeds": [
+        42,
+        43,
+        44
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "run": "act7-dev-tcn-42-1208",
+      "epoch": 41,
+      "participants": 213,
+      "windows": 7758492,
+      "n_ba": 213,
+      "subject_pct": {
+        "ba": 92.88162437191491,
+        "macro_f1": 92.85845381993167,
+        "accuracy": 94.1045022119201,
+        "sensitivity": 96.55447548980851,
+        "specificity": 89.20877325402132,
+        "precision": 93.83614929951825
+      },
+      "pooled": {
+        "accuracy": 0.9407619418825205,
+        "ba": 0.9307293928057101,
+        "macro_f1": 0.9352705891360464,
+        "sensitivity": 0.9674066262377641,
+        "specificity": 0.894052159373656,
+        "precision": 0.9412012260157324
+      },
+      "confusion": [
+        [
+          4779337,
+          161023
+        ],
+        [
+          298575,
+          2519557
+        ]
+      ],
+      "test_sha256": "3e02bfd2bb1d671bbe509daee6a370005cee37e5bc350fdd7b6a27c804a10caf",
+      "checkpoint_sha256": "e5d6541e4f81288e802a77ae67511d7fe48f4bd8dd703da5d450f9bee93908d9"
+    },
+    {
+      "run": "act7-dev-tcn-43-1208",
+      "epoch": 41,
+      "participants": 213,
+      "windows": 7758492,
+      "n_ba": 213,
+      "subject_pct": {
+        "ba": 92.91108368072489,
+        "macro_f1": 92.89792863531969,
+        "accuracy": 94.1307135949056,
+        "sensitivity": 96.6541712984834,
+        "specificity": 89.16799606296637,
+        "precision": 93.77621659856798
+      },
+      "pooled": {
+        "accuracy": 0.94105168891068,
+        "ba": 0.9307201056787096,
+        "macro_f1": 0.9355423621909432,
+        "sensitivity": 0.968490555344145,
+        "specificity": 0.892949656013274,
+        "precision": 0.9406881994914256
+      },
+      "confusion": [
+        [
+          4784692,
+          155668
+        ],
+        [
+          301682,
+          2516450
+        ]
+      ],
+      "test_sha256": "3e02bfd2bb1d671bbe509daee6a370005cee37e5bc350fdd7b6a27c804a10caf",
+      "checkpoint_sha256": "b63ebb6a16478e43f270dbc01f2e722df66f203d7fea843adb8d3d9c8611eaa6"
+    },
+    {
+      "run": "act7-dev-tcn-44-1208",
+      "epoch": 41,
+      "participants": 213,
+      "windows": 7758492,
+      "n_ba": 213,
+      "subject_pct": {
+        "ba": 92.79432624823644,
+        "macro_f1": 92.8911343683407,
+        "accuracy": 94.14037480476155,
+        "sensitivity": 96.87880816761462,
+        "specificity": 88.70984432885825,
+        "precision": 93.61667901448469
+      },
+      "pooled": {
+        "accuracy": 0.9411216767382115,
+        "ba": 0.9300507872706656,
+        "macro_f1": 0.9355145581550195,
+        "sensitivity": 0.9705240103960036,
+        "specificity": 0.8895775641453275,
+        "precision": 0.9390541142120631
+      },
+      "confusion": [
+        [
+          4794738,
+          145622
+        ],
+        [
+          311185,
+          2506947
+        ]
+      ],
+      "test_sha256": "3e02bfd2bb1d671bbe509daee6a370005cee37e5bc350fdd7b6a27c804a10caf",
+      "checkpoint_sha256": "23f5ffb746a9b927080e708c0d6cf0fe6ec1b7fec02689b564f58bbe7150d5e3"
+    },
+    {
+      "run": "act7-dev-ct-42-1208",
+      "epoch": 24,
+      "participants": 213,
+      "windows": 7758492,
+      "n_ba": 213,
+      "subject_pct": {
+        "ba": 92.63729791533368,
+        "macro_f1": 92.59511790876506,
+        "accuracy": 93.87423277265033,
+        "sensitivity": 96.31188244048356,
+        "specificity": 88.9627133901838,
+        "precision": 93.70663924777872
+      },
+      "pooled": {
+        "accuracy": 0.9385286470618259,
+        "ba": 0.9285454641232642,
+        "macro_f1": 0.9328634654154349,
+        "sensitivity": 0.9650422236436211,
+        "specificity": 0.8920487046029072,
+        "precision": 0.9400180643182001
+      },
+      "confusion": [
+        [
+          4767656,
+          172704
+        ],
+        [
+          304221,
+          2513911
+        ]
+      ],
+      "test_sha256": "3e02bfd2bb1d671bbe509daee6a370005cee37e5bc350fdd7b6a27c804a10caf",
+      "checkpoint_sha256": "f52ed545d337c5ba4231b90171e680f78811842f444f896ddb81385a778e1da1"
+    },
+    {
+      "run": "act7-dev-ct-43-1208",
+      "epoch": 24,
+      "participants": 213,
+      "windows": 7758492,
+      "n_ba": 213,
+      "subject_pct": {
+        "ba": 92.34979296971544,
+        "macro_f1": 92.3687082688319,
+        "accuracy": 93.70009072897491,
+        "sensitivity": 96.42459147372931,
+        "specificity": 88.27499446570157,
+        "precision": 93.36973789379192
+      },
+      "pooled": {
+        "accuracy": 0.9368410768484391,
+        "ba": 0.9258522937738876,
+        "macro_f1": 0.930890811855849,
+        "sensitivity": 0.9660253503793246,
+        "specificity": 0.8856792371684505,
+        "precision": 0.9367633007267968
+      },
+      "confusion": [
+        [
+          4772513,
+          167847
+        ],
+        [
+          322171,
+          2495961
+        ]
+      ],
+      "test_sha256": "3e02bfd2bb1d671bbe509daee6a370005cee37e5bc350fdd7b6a27c804a10caf",
+      "checkpoint_sha256": "519a6d1721598fce3bc625b0a0346dcb1bcdc7f6f50369f91ef259ac953e53e5"
+    },
+    {
+      "run": "act7-dev-ct-44-1208",
+      "epoch": 24,
+      "participants": 213,
+      "windows": 7758492,
+      "n_ba": 213,
+      "subject_pct": {
+        "ba": 92.31362211982236,
+        "macro_f1": 92.33502957154266,
+        "accuracy": 93.67933327636979,
+        "sensitivity": 96.42203191003075,
+        "specificity": 88.20521232961394,
+        "precision": 93.33974423367589
+      },
+      "pooled": {
+        "accuracy": 0.9365416629932724,
+        "ba": 0.9254159048640338,
+        "macro_f1": 0.9305461692268258,
+        "sensitivity": 0.9660897181581909,
+        "specificity": 0.8847420915698768,
+        "precision": 0.9362819248032865
+      },
+      "confusion": [
+        [
+          4772831,
+          167529
+        ],
+        [
+          324812,
+          2493320
+        ]
+      ],
+      "test_sha256": "3e02bfd2bb1d671bbe509daee6a370005cee37e5bc350fdd7b6a27c804a10caf",
+      "checkpoint_sha256": "c78136e2304bc934e029f621b065a4546f85bee5180c2f770b2474e46b160056"
+    },
+    {
+      "run": "act7-dev-bm-42-1208",
+      "epoch": 15,
+      "participants": 213,
+      "windows": 7758492,
+      "n_ba": 213,
+      "subject_pct": {
+        "ba": 93.71373016349685,
+        "macro_f1": 93.69809485622693,
+        "accuracy": 94.82213001821316,
+        "sensitivity": 97.09428788838709,
+        "specificity": 90.3331724386066,
+        "precision": 94.4658011460175
+      },
+      "pooled": {
+        "accuracy": 0.9481550022865268,
+        "ba": 0.9389270107832741,
+        "macro_f1": 0.9433741480835834,
+        "sensitivity": 0.9726629233497154,
+        "specificity": 0.905191098216833,
+        "precision": 0.947326844868466
+      },
+      "confusion": [
+        [
+          4805305,
+          135055
+        ],
+        [
+          267184,
+          2550948
+        ]
+      ],
+      "test_sha256": "3e02bfd2bb1d671bbe509daee6a370005cee37e5bc350fdd7b6a27c804a10caf",
+      "checkpoint_sha256": "ab219fc899f3f1f4960b27ffe5a44cbc4c0ed5e52ee5daa8a669d708801f6407"
+    },
+    {
+      "run": "act7-dev-bm-43-1208",
+      "epoch": 15,
+      "participants": 213,
+      "windows": 7758492,
+      "n_ba": 213,
+      "subject_pct": {
+        "ba": 93.68802644014221,
+        "macro_f1": 93.77168590071582,
+        "accuracy": 94.88057172137187,
+        "sensitivity": 97.35196486977503,
+        "specificity": 90.02408801050939,
+        "precision": 94.32783696911136
+      },
+      "pooled": {
+        "accuracy": 0.9487054958618247,
+        "ba": 0.9387442855432224,
+        "macro_f1": 0.9438812818477045,
+        "sensitivity": 0.9751607170327669,
+        "specificity": 0.9023278540536781,
+        "precision": 0.9459535612140672
+      },
+      "confusion": [
+        [
+          4817645,
+          122715
+        ],
+        [
+          275253,
+          2542879
+        ]
+      ],
+      "test_sha256": "3e02bfd2bb1d671bbe509daee6a370005cee37e5bc350fdd7b6a27c804a10caf",
+      "checkpoint_sha256": "7ced1bf838bdb38a59e16f6379f36540073a902172dbd7709d985779bb6b31fe"
+    },
+    {
+      "run": "act7-dev-bm-44-1208",
+      "epoch": 15,
+      "participants": 213,
+      "windows": 7758492,
+      "n_ba": 213,
+      "subject_pct": {
+        "ba": 93.75487079291499,
+        "macro_f1": 93.75436873377645,
+        "accuracy": 94.87175387298505,
+        "sensitivity": 97.1755837777718,
+        "specificity": 90.33415780805815,
+        "precision": 94.47306104295757
+      },
+      "pooled": {
+        "accuracy": 0.9486502016113441,
+        "ba": 0.9393259092621675,
+        "macro_f1": 0.9438985770968676,
+        "sensitivity": 0.9734138807698225,
+        "specificity": 0.9052379377545126,
+        "precision": 0.9473899773190543
+      },
+      "confusion": [
+        [
+          4809015,
+          131345
+        ],
+        [
+          267052,
+          2551080
+        ]
+      ],
+      "test_sha256": "3e02bfd2bb1d671bbe509daee6a370005cee37e5bc350fdd7b6a27c804a10caf",
+      "checkpoint_sha256": "15dba24ef29a92cdd566692511557039fc1f57d6878d17011743e874d0ef021d"
+    },
+    {
+      "run": "act7-dev-cbm-42-1208",
+      "epoch": 24,
+      "participants": 213,
+      "windows": 7758492,
+      "n_ba": 213,
+      "subject_pct": {
+        "ba": 93.81620819608678,
+        "macro_f1": 93.8345038300874,
+        "accuracy": 94.92265522572717,
+        "sensitivity": 97.22895601474329,
+        "specificity": 90.40346037743025,
+        "precision": 94.48594767162615
+      },
+      "pooled": {
+        "accuracy": 0.9491064758460793,
+        "ba": 0.9397434020299884,
+        "macro_f1": 0.9443880159068733,
+        "sensitivity": 0.9739731517541231,
+        "specificity": 0.9055136523058537,
+        "precision": 0.9475635642243199
+      },
+      "confusion": [
+        [
+          4811778,
+          128582
+        ],
+        [
+          266275,
+          2551857
+        ]
+      ],
+      "test_sha256": "3e02bfd2bb1d671bbe509daee6a370005cee37e5bc350fdd7b6a27c804a10caf",
+      "checkpoint_sha256": "4d1b4e90eb638e88305354308e57dc9c90391328b8dd31dee0c4128a4a76e9f2"
+    },
+    {
+      "run": "act7-dev-cbm-43-1208",
+      "epoch": 24,
+      "participants": 213,
+      "windows": 7758492,
+      "n_ba": 213,
+      "subject_pct": {
+        "ba": 93.65359972251277,
+        "macro_f1": 93.58423090335754,
+        "accuracy": 94.72847777315927,
+        "sensitivity": 96.92316749340458,
+        "specificity": 90.38403195162094,
+        "precision": 94.47777482434819
+      },
+      "pooled": {
+        "accuracy": 0.9471763327203276,
+        "ba": 0.9382144103264998,
+        "macro_f1": 0.9423478721802651,
+        "sensitivity": 0.970977621064052,
+        "specificity": 0.9054511995889476,
+        "precision": 0.9473773706756092
+      },
+      "confusion": [
+        [
+          4796979,
+          143381
+        ],
+        [
+          266451,
+          2551681
+        ]
+      ],
+      "test_sha256": "3e02bfd2bb1d671bbe509daee6a370005cee37e5bc350fdd7b6a27c804a10caf",
+      "checkpoint_sha256": "b93b2f11f5deff8d2582aa798a876b5ca797a0df7f96ae83e22e11bc64af8205"
+    },
+    {
+      "run": "act7-dev-cbm-44-1208",
+      "epoch": 24,
+      "participants": 213,
+      "windows": 7758492,
+      "n_ba": 213,
+      "subject_pct": {
+        "ba": 93.8059824209738,
+        "macro_f1": 93.76111300828038,
+        "accuracy": 94.87584468547334,
+        "sensitivity": 97.01658964707092,
+        "specificity": 90.59537519487671,
+        "precision": 94.60268462190503
+      },
+      "pooled": {
+        "accuracy": 0.948731789631284,
+        "ba": 0.9399844526949696,
+        "macro_f1": 0.9440561166167697,
+        "sensitivity": 0.9719631767725428,
+        "specificity": 0.9080057286173963,
+        "precision": 0.9487755626247258
+      },
+      "confusion": [
+        [
+          4801848,
+          138512
+        ],
+        [
+          259252,
+          2558880
+        ]
+      ],
+      "test_sha256": "3e02bfd2bb1d671bbe509daee6a370005cee37e5bc350fdd7b6a27c804a10caf",
+      "checkpoint_sha256": "5812b2e80f56344e7d8108605d7bdafe8dede18c600481642c3ad3621a1f40c0"
+    }
+  ]
+}

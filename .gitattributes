@@ -1,0 +1,5 @@
+*.py text eol=lf
+*.csv text eol=lf
+*.yaml text eol=lf
+*.patch -text
+*.patch -whitespace
